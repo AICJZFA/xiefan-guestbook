@@ -92,6 +92,8 @@ GitHub Pages에는 `config.json`을 올리지 않습니다. 따라서 공개 사
 
 공개 Pages의 방명록 페이지는 `config.json`을 배포하지 않으므로 읽기·쓰기를 호출하지 않고, 노란 안내 패널과 비활성화된 버튼만 보여 줍니다. 이 동작도 자동 테스트로 확인했습니다(`screenshots/pages-test-result.json`).
 
+시연 영상(22초, 375px): [`screenshots/pages-demo.mp4`](screenshots/pages-demo.mp4)
+
 ### 2. localhost 방명록 CRUD
 
 테스트에서 만든 글 번호: **#98**. 테스트 후 삭제하여 데이터에 남기지 않았습니다. 다른 사람의 글은 수정·삭제하지 않았습니다.
