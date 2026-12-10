@@ -78,26 +78,34 @@ GitHub Pages에는 `config.json`을 올리지 않습니다. 따라서 공개 사
 
 ## 테스트 결과
 
+테스트 일시: 2026-12-10 (Asia/Seoul). 브라우저: Google Chrome, Playwright 자동화. 뷰포트: 375 × 812.
+
 ### 1. GitHub Pages (Chrome, 375px)
 
 | 점검 | 결과 | 증거 |
 | --- | --- | --- |
-| 세 페이지 이동 | 대기 | `screenshots/` |
-| 375px에서 메뉴 접힘/펼침 | 대기 | `screenshots/` |
-| 인사말 바꾸기 | 대기 | `screenshots/` |
-| 다크 모드 전환 | 대기 | `screenshots/` |
-| 클릭 카운터 | 대기 | `screenshots/` |
+| 세 페이지 이동 (홈 → 소개 → 방명록) | 통과 | `screenshots/pages-375-home.png`, `pages-375-about.png`, `pages-375-guestbook.png` |
+| 375px에서 메뉴 접힘/펼침 | 통과 (접힘 48px, 펼침 193.5px) | `screenshots/pages-375-menu-collapsed.png`, `pages-375-menu-open.png` |
+| 인사말 바꾸기 | 통과, 새로고침 후 유지 | `screenshots/pages-375-greeting.png` |
+| 다크 모드 전환 | 통과, 새로고침 후 유지 | `screenshots/pages-375-dark.png` |
+| 클릭 카운터 | 통과 (3회, 새로고침 후 3 유지) | `screenshots/pages-375-counter.png` |
+
+공개 Pages의 방명록 페이지는 `config.json`을 배포하지 않으므로 읽기·쓰기를 호출하지 않고, 노란 안내 패널과 비활성화된 버튼만 보여 줍니다. 이 동작도 자동 테스트로 확인했습니다(`screenshots/pages-test-result.json`).
 
 ### 2. localhost 방명록 CRUD
 
+테스트에서 만든 글 번호: **#98**. 테스트 후 삭제하여 데이터에 남기지 않았습니다. 다른 사람의 글은 수정·삭제하지 않았습니다.
+
 | 단계 | 요청 | 결과 | 증거 |
 | --- | --- | --- | --- |
-| 작성 | `POST /rest/v1/guestbook` | 대기 | `screenshots/` |
-| 목록 | `GET ...&order=id.desc` | 대기 | `screenshots/` |
-| 새로고침 후 확인 | `GET ...` | 대기 | `screenshots/` |
-| 수정 | `PATCH ...&id=eq.<ID>` | 대기 | `screenshots/` |
-| 삭제 | `DELETE ...&id=eq.<ID>` | 대기 | `screenshots/` |
-| 삭제 후 번호 조회 | `GET ...&id=eq.<ID>` | 대기 | `screenshots/` |
+| 작성 | `POST /rest/v1/guestbook` | 통과, HTTP 201, 번호 98 | `screenshots/guestbook-created.png` |
+| 목록 | `GET ...&order=id.desc` | 통과, 4개 표시(기존 3 + 새 글) | `screenshots/guestbook-created.png` |
+| 새로고침 후 확인 | `GET ...` | 통과, #98이 그대로 표시 | `screenshots/guestbook-reloaded.png` |
+| 수정 | `PATCH ...&id=eq.98` | 통과, HTTP 200, `[수정됨] ...` 반영 | `screenshots/guestbook-edited.png` |
+| 삭제 | `DELETE ...&id=eq.98` | 통과, HTTP 200, 확인 문구 표시 | `screenshots/guestbook-deleted.png` |
+| 삭제 후 번호 조회 | `GET ...&id=eq.98` | 통과, `[]` 표시 | `screenshots/guestbook-deleted.png` |
+
+전체 실행 결과는 `screenshots/local-crud-result.json`에 저장되어 있습니다. 콘솔 오류와 실패한 요청은 없었습니다.
 
 ## 파일 구조
 
