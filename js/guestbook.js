@@ -326,12 +326,14 @@
     }
   }
 
-  function showConfigNotice(message) {
+  function showConfigNotice(message, isError) {
     if (!configNotice || !configNoticeText) {
       return;
     }
     configNotice.hidden = false;
-    configNotice.className = 'w3-panel w3-pale-yellow w3-border';
+    configNotice.className = isError
+      ? 'w3-panel w3-pale-red w3-border'
+      : 'w3-panel w3-pale-yellow w3-border';
     configNoticeText.textContent = message;
   }
 
@@ -476,6 +478,25 @@
     });
   }
 
+  function isLocalHost() {
+    var host = window.location.hostname;
+    return host === 'localhost' || host === '127.0.0.1' || host === '::1';
+  }
+
+  function showPublicPreview() {
+    showConfigNotice('이 공개 페이지는 화면 시연용입니다. 글 작성·수정·삭제는 localhost에서 실행합니다.', false);
+    setStatus(listStatus, '공개 시연 페이지입니다.');
+
+    entriesEl.textContent = '';
+    var li = document.createElement('li');
+    li.className = 'w3-text-grey';
+    li.textContent = '공개 페이지에서는 방명록 목록을 읽지 않습니다.';
+    entriesEl.appendChild(li);
+
+    setStatus(createStatus, '글 저장은 localhost에서 사용할 수 있습니다.');
+    setStatus(queryStatus, '번호 조회는 localhost에서 사용할 수 있습니다.');
+  }
+
   async function init() {
     loadOwnIds();
 
@@ -487,6 +508,11 @@
     }
     if (refreshButton) {
       refreshButton.disabled = true;
+    }
+
+    if (!isLocalHost()) {
+      showPublicPreview();
+      return;
     }
 
     try {
@@ -506,27 +532,15 @@
         refreshButton.disabled = false;
       }
 
-      var local = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      if (!local && configNotice) {
-        configNotice.hidden = false;
-        configNotice.className = 'w3-panel w3-pale-yellow w3-border';
-        configNoticeText.textContent = '이 공개 페이지는 화면 시연용입니다. 실제 방명록 저장은 localhost에서 config.json을 설정한 뒤 사용합니다.';
-      }
-
       await loadEntries();
     } catch (error) {
-      var localHint = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      var message = error.message;
-      if (!localHint) {
-        message = 'GitHub Pages 공개 버전에는 config.json을 올리지 않습니다. 방명록 저장 기능은 localhost에서 사용합니다.';
-      }
-      showConfigNotice(message);
+      showConfigNotice(error.message, true);
       setStatus(listStatus, '방명록 저장소가 설정되지 않았습니다.', 'error');
 
       entriesEl.textContent = '';
       var li = document.createElement('li');
       li.className = 'w3-text-grey';
-      li.textContent = '방명록을 사용할 수 없습니다.';
+      li.textContent = '방명록을 사용할 수 없습니다. config.json을 확인해 주세요.';
       entriesEl.appendChild(li);
 
       setStatus(createStatus, 'config.json을 먼저 설정해 주세요.', 'error');
